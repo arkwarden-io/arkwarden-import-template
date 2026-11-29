@@ -6,7 +6,8 @@ A GitHub template repository that sets up a new repository to bring an existing 
 
 | File | What it does |
 |---|---|
-| [`.github/workflows/import.yml`](.github/workflows/import.yml) | Every Monday at 06:00 UTC, and when you run it: imports the services you name into Terraform roots under `infraharvest-out/`, and opens or updates a pull request on `infraharvest/import` with the configuration, the import report as its body. Later runs add only what is new to the roots the repository has. |
+| [`.github/workflows/discover.yml`](.github/workflows/discover.yml) | When you run it: lists what the cloud has into `selection.yaml` at the repository root, each resource included or left out with the reason, and opens or updates a pull request on `infraharvest/discover` with that file alone. Review it, then merge: the import takes what it includes. Run again, it keeps your decisions and marks what is new. |
+| [`.github/workflows/import.yml`](.github/workflows/import.yml) | Every Monday at 06:00 UTC, and when you run it: imports the services you name (what `selection.yaml` includes, once it is there) into Terraform roots under `infraharvest-out/`, and opens or updates a pull request on `infraharvest/import` with the configuration, the import report as its body. Later runs add only what is new to the roots the repository has. |
 | [`.github/workflows/drift.yml`](.github/workflows/drift.yml) | Every day at 05:00 UTC, and when you run it: checks the applied roots for changes made in the cloud since, and opens or updates a pull request on `infraharvest/drift` with the drift report and the decisions file, `infraharvest-out/drift.yaml`. With [several environments](#several-environments), one job and one pull request per environment. |
 | [`infraharvest.yaml`](infraharvest.yaml) | infraharvest's configuration: the state backend of the generated roots, and environments. |
 | [`.github/workflows/template-test.yml`](.github/workflows/template-test.yml) | Tests the template. It runs only in `IgnatG/infraharvest-template`; in your repository every job is skipped, and you can delete it. |
@@ -118,7 +119,11 @@ GitHub starts no workflows for a pull request that the default `github.token` op
 
 The workflows then open the pull requests with the app's token. The token lasts an hour, so an import that runs longer than that can't push with it.
 
-### 7. Run the import
+### 7. Discover, then review
+
+Under **Actions → discover → Run workflow**, or `gh workflow run discover.yml`. A pull request titled "Review the resources infraharvest discovered" adds `selection.yaml`: each resource with `include: true` or `false`, and the reason for what discover leaves out, such as what the cloud created itself or another tool manages. Change `include` where you disagree, then merge it. A control plane that reads the file, such as Infraweaver Cloud's Discovery page, shows the same summary. Skip this step to import everything the default selection includes.
+
+### 8. Run the import
 
 Under **Actions → import → Run workflow**, or:
 
@@ -128,7 +133,7 @@ gh workflow run import.yml
 
 The job summary shows the import report. When the run finishes, a pull request titled "Import existing resources with infraharvest" is waiting.
 
-### 8. Optional: see the runs in a control plane
+### 9. Optional: see the runs in a control plane
 
 The workflows can send each run's metadata (the documents `infraharvest export` writes, no attribute values) to a control plane, such as [Infraweaver Cloud](https://infraweaver.io), which shows the runs, cloud accounts and inventories. Off until you set it:
 

@@ -122,7 +122,7 @@ jobs:
       # Bump to a release tag's commit once IgnatG/infraharvest has one.
       - name: Import
         id: infraharvest
-        uses: IgnatG/infraharvest/action@88c771b171aa300c6ad5d8a9aaea9b9cfcfa5503 # main
+        uses: IgnatG/infraharvest/action@b384c8755fdaff08701c53e5402268b41b7f92c3 # main
         with:
           # Where the roots and the report go; the Action's default is infrastructure.
           out: infraharvest-out
@@ -136,6 +136,9 @@ jobs:
           regions: ${{ vars.CLOUD != 'azure' && vars.REGIONS || '' }}
           config: infraharvest.yaml
           incremental: "true"
+          # What discover.yml recorded and you reviewed; without the file, the
+          # default selection (--all).
+          selection: ${{ hashFiles('selection.yaml') != '' && 'selection.yaml' || '' }}
           # Empty until the roots are applied and their imports.tf deleted;
           # then backend (see README.md).
           managed-state: ${{ vars.MANAGED_STATE }}
