@@ -119,8 +119,10 @@ jobs:
       # with import.yml.
       - name: Check drift
         id: infraharvest
-        uses: IgnatG/infraharvest/action@c9bd0baf26b20f018f3f37bf1046376e623cfff8 # main
+        uses: IgnatG/infraharvest/action@88c771b171aa300c6ad5d8a9aaea9b9cfcfa5503 # main
         with:
+          # Where the roots and the report go; the Action's default is infrastructure.
+          out: infraharvest-out
           version: ${{ vars.INFRAHARVEST_VERSION }}
           import: "false"
           drift: report
@@ -136,3 +138,9 @@ jobs:
           #   keep type=aws_security_group
           pull-request: "true"
           pull-request-token: ${{ steps.app-token.outputs.token || github.token }}
+          # Optional: send the run's metadata to a control plane, such as
+          # Infraweaver Cloud (see README.md). Empty, nothing is sent. The
+          # token is needed only where the control plane can't vouch for this
+          # repository through its GitHub App.
+          control-plane-url: ${{ vars.CONTROL_PLANE_URL }}
+          control-plane-token: ${{ secrets.INFRAWEAVER_API_TOKEN }}

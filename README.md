@@ -128,6 +128,15 @@ gh workflow run import.yml
 
 The job summary shows the import report. When the run finishes, a pull request titled "Import existing resources with infraharvest" is waiting.
 
+### 8. Optional: see the runs in a control plane
+
+The workflows can send each run's metadata (the documents `infraharvest export` writes, no attribute values) to a control plane, such as [Infraweaver Cloud](https://infraweaver.io), which shows the runs, cloud accounts and inventories. Off until you set it:
+
+1. Set the variable `CONTROL_PLANE_URL` to the control plane's URL.
+2. Either install the control plane's GitHub App on this repository's owner, which lets the job's GitHub ID token vouch for the repository, or set the secret `INFRAWEAVER_API_TOKEN` to a token the control plane issued (on Infraweaver Cloud, an organisation token with the Report results scope).
+
+See [Sending a run to a control plane](https://github.com/IgnatG/infraharvest/blob/main/action/README.md#sending-a-run-to-a-control-plane).
+
 ## Next
 
 1. **Review** the pull request. The body is the import report. Each root under `infraharvest-out/` has a `README.md` that lists what it imports and the steps left, such as secret variables to set.

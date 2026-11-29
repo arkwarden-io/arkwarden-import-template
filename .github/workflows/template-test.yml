@@ -130,10 +130,17 @@ jobs:
       - name: Build infraharvest
         working-directory: infraharvest
         run: go build -tags minimal,aws -o "$RUNNER_TEMP/infraharvest" .
+      # infraharvest's setup-engines action reads its versions relative to the
+      # repository root, which is ./infraharvest here, so read them there.
+      - name: Read the Terraform version infraharvest uses
+        id: engines
+        working-directory: infraharvest
+        run: .github/scripts/engine-versions.sh >> "$GITHUB_OUTPUT"
       - name: Install Terraform
-        uses: ./infraharvest/.github/actions/setup-engines
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          engine: terraform
+          terraform_wrapper: false
+          terraform_version: ${{ steps.engines.outputs.terraform }}
       - name: Start Floci and create a queue
         run: |
           docker compose -f infraharvest/e2e/compose.yaml up -d --wait
@@ -144,6 +151,8 @@ jobs:
         id: import
         uses: ./infraharvest/action
         with:
+          # Where the roots and the report go; the Action's default is infrastructure.
+          out: infraharvest-out
           binary: ${{ runner.temp }}/infraharvest
           provider: aws
           services: sqs
@@ -182,6 +191,8 @@ jobs:
         id: drift
         uses: ./infraharvest/action
         with:
+          # Where the roots and the report go; the Action's default is infrastructure.
+          out: infraharvest-out
           binary: ${{ runner.temp }}/infraharvest
           import: "false"
           drift: report
