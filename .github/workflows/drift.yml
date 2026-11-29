@@ -33,6 +33,8 @@ defaults:
 
 jobs:
   drift:
+    # The template itself has nothing to check; repositories made from it run on schedule.
+    if: github.event_name != 'schedule' || !github.event.repository.is_template
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
