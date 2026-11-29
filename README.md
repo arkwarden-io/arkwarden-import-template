@@ -9,6 +9,7 @@ A GitHub template repository that sets up a new repository to bring an existing 
 | [`.github/workflows/discover.yml`](.github/workflows/discover.yml) | When you run it: lists what the cloud has into `selection.yaml` at the repository root, each resource included or left out with the reason, and opens or updates a pull request on `infraharvest/discover` with that file alone. Review it, then merge: the import takes what it includes. Run again, it keeps your decisions and marks what is new. |
 | [`.github/workflows/import.yml`](.github/workflows/import.yml) | Every Monday at 06:00 UTC, and when you run it: imports the services you name (what `selection.yaml` includes, once it is there) into Terraform roots under `infraharvest-out/`, and opens or updates a pull request on `infraharvest/import` with the configuration, the import report as its body. Later runs add only what is new to the roots the repository has. |
 | [`.github/workflows/drift.yml`](.github/workflows/drift.yml) | Every day at 05:00 UTC, and when you run it: checks the applied roots for changes made in the cloud since, and opens or updates a pull request on `infraharvest/drift` with the drift report and the decisions file, `infraharvest-out/drift.yaml`. With [several environments](#several-environments), one job and one pull request per environment. |
+| [`.github/workflows/infraharvest-dispatch.yml`](.github/workflows/infraharvest-dispatch.yml) | Only with a control plane (step 9): runs a discover, an import, an incremental import, a drift check or a verify when you start one from the control plane's dashboard, and reports the result back to it. Without `CONTROL_PLANE_URL` it is never started, and you can delete it. |
 | [`infraharvest.yaml`](infraharvest.yaml) | infraharvest's configuration: the state backend of the generated roots, and environments. |
 | [`.github/workflows/template-test.yml`](.github/workflows/template-test.yml) | Tests the template. It runs only in `IgnatG/infraharvest-template`; in your repository every job is skipped, and you can delete it. |
 
@@ -141,6 +142,8 @@ The workflows can send each run's metadata (the documents `infraharvest export` 
 2. Either install the control plane's GitHub App on this repository's owner, which lets the job's GitHub ID token vouch for the repository, or set the secret `INFRAWEAVER_API_TOKEN` to a token the control plane issued (on Infraweaver Cloud, an organisation token with the Report results scope).
 
 See [Sending a run to a control plane](https://github.com/IgnatG/infraharvest/blob/main/action/README.md#sending-a-run-to-a-control-plane).
+
+To also start runs from the control plane's dashboard, its GitHub App needs **Contents** and **Actions** write access on this repository. It then dispatches `infraharvest-dispatch.yml` on the default branch: it commits the run's selection to a branch of its own, `infraharvest/control-plane/<request>`, never to the default branch, and the run reports back under the request it answers. A discover run started there writes its `selection.yaml` to that branch, not to the default branch. Runs it starts share the `terraform-apply` concurrency group with `import.yml` and `drift.yml`, so start one after the last has finished.
 
 ## Next
 

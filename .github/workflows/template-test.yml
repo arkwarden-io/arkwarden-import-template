@@ -45,9 +45,9 @@ jobs:
       - name: Find the pinned infraharvest commit
         id: pin
         run: |
-          mapfile -t pins < <(grep -hoE 'IgnatG/infraharvest/action@[0-9a-f]{40}' .github/workflows/import.yml .github/workflows/drift.yml .github/workflows/discover.yml | sort -u)
+          mapfile -t pins < <(grep -hoE 'IgnatG/infraharvest/action@[0-9a-f]{40}' .github/workflows/import.yml .github/workflows/drift.yml .github/workflows/discover.yml .github/workflows/infraharvest-dispatch.yml | sort -u)
           if [[ ${#pins[@]} -ne 1 ]]; then
-            echo "::error::import.yml, drift.yml and discover.yml must pin one commit of IgnatG/infraharvest/action; found: ${pins[*]:-none}"
+            echo "::error::import.yml, drift.yml, discover.yml and infraharvest-dispatch.yml must pin one commit of IgnatG/infraharvest/action; found: ${pins[*]:-none}"
             exit 1
           fi
           echo "sha=${pins[0]#*@}" >> "$GITHUB_OUTPUT"
