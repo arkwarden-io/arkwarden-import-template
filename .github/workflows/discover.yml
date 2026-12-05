@@ -1,9 +1,9 @@
 name: discover
 
 # Lists what the cloud the repository variables name (see README.md) has,
-# with infraharvest's GitHub Action, into selection.yaml at the repository
+# with Arkwarden Import's GitHub Action, into selection.yaml at the repository
 # root: each resource included or left out, with the reason. It opens or
-# updates a pull request on infraharvest/discover with that file alone, to
+# updates a pull request on arkwarden-import/discover with that file alone, to
 # review before importing; import.yml then imports what it includes. Run
 # again, it keeps your decisions and marks what is new. It reads the cloud
 # and writes that file; it never imports or applies anything.
@@ -16,7 +16,7 @@ permissions:
   id-token: write       # OIDC to the cloud
 
 concurrency:
-  group: infraharvest-discover
+  group: arkwarden-import-discover
   cancel-in-progress: false
 
 defaults:
@@ -30,7 +30,7 @@ jobs:
     steps:
       - name: Check the repository variables
         env:
-          VERSION: ${{ vars.INFRAHARVEST_VERSION }}
+          VERSION: ${{ vars.ARKWARDEN_IMPORT_VERSION }}
           CLOUD: ${{ vars.CLOUD }}
           SERVICES: ${{ vars.SERVICES }}
           AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
@@ -46,7 +46,7 @@ jobs:
             exit 1
           }
           if [[ -z "$VERSION" ]]; then
-            fail "set the repository variable INFRAHARVEST_VERSION to an infraharvest release, such as v0.1.0"
+            fail "set the repository variable ARKWARDEN_IMPORT_VERSION to an Arkwarden Import release, such as v0.1.0"
           fi
           if [[ -z "$SERVICES" ]]; then
             fail "set the repository variable SERVICES to the services to discover, comma-separated"
@@ -76,9 +76,9 @@ jobs:
         uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          role-session-name: infraharvest-discover-${{ github.run_id }}
+          role-session-name: arkwarden-import-discover-${{ github.run_id }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
-      # infraharvest, Terraform and the azurerm backend sign in with the
+      # Arkwarden Import, Terraform and the azurerm backend sign in with the
       # job's GitHub ID token (id-token: write) through these variables,
       # asking for a new token each time, so no Azure CLI login is needed.
       # ARM_USE_AZUREAD reads an azurerm backend's state with that identity
@@ -109,24 +109,23 @@ jobs:
       # lasts an hour, so an import that runs longer can't push with it.
       - name: Create a GitHub App token
         id: app-token
-        if: vars.INFRAHARVEST_APP_CLIENT_ID != ''
+        if: vars.ARKWARDEN_IMPORT_APP_CLIENT_ID != ''
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.INFRAHARVEST_APP_CLIENT_ID }}
-          private-key: ${{ secrets.INFRAHARVEST_APP_PRIVATE_KEY }}
-      # Bump to a release tag's commit once IgnatG/infraharvest has one.
-      # Bump to a release tag's commit once IgnatG/infraharvest has one.
+          client-id: ${{ vars.ARKWARDEN_IMPORT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ARKWARDEN_IMPORT_APP_PRIVATE_KEY }}
+      # Bump to a release tag's commit once arkwarden-io/arkwarden-import has one.
       - name: Discover
-        id: infraharvest
-        uses: IgnatG/infraharvest/action@b384c8755fdaff08701c53e5402268b41b7f92c3 # main
+        id: arkwarden-import
+        uses: arkwarden-io/arkwarden-import/action@2bff35ccd5140b21872eb60c92a76676662f08a834620a160e1cce39c0a56f15 # main
         with:
           # Where the roots and the report go; the Action's default is infrastructure.
-          out: infraharvest-out
-          version: ${{ vars.INFRAHARVEST_VERSION }}
+          out: arkwarden-import-out
+          version: ${{ vars.ARKWARDEN_IMPORT_VERSION }}
           provider: ${{ vars.CLOUD }}
           services: ${{ vars.SERVICES }}
           regions: ${{ vars.CLOUD != 'azure' && vars.REGIONS || '' }}
-          config: infraharvest.yaml
+          config: arkwarden-import.yaml
           import: "false"
           discover: "true"
           # The file import.yml reads; one that is there keeps your decisions.
@@ -135,5 +134,5 @@ jobs:
           pull-request: "true"
           pull-request-token: ${{ steps.app-token.outputs.token || github.token }}
           # Optional: send the run's inventory to a control plane (see README.md).
-          control-plane-url: ${{ vars.CONTROL_PLANE_URL }}
-          control-plane-token: ${{ secrets.INFRAWEAVER_API_TOKEN }}
+          control-plane-url: ${{ vars.ARKWARDEN_IMPORT_CONTROL_PLANE_URL }}
+          control-plane-token: ${{ secrets.ARKWARDEN_API_TOKEN }}

@@ -1,8 +1,8 @@
-# infraharvest configuration, which import.yml passes to the Action
-# (config: infraharvest.yaml). The provider, services and regions come
+# Arkwarden Import configuration, which import.yml passes to the Action
+# (config: arkwarden-import.yaml). The provider, services and regions come
 # from the repository variables CLOUD, SERVICES and REGIONS; a flag the
 # workflow passes wins over the same setting here. Every key is described
-# at https://ignatg.github.io/infraharvest/configuration/
+# at https://arkwarden-io.github.io/arkwarden-import/configuration/
 version: 1
 
 # Where the generated roots keep their state. Set one before the first
@@ -12,8 +12,8 @@ version: 1
 # repository, so the drift workflow has no state to check against.
 # Importing never reads the backend; drift, and an import with
 # managed-state, need read access to it (the drift permission templates).
-# If the storage doesn't exist yet, `infraharvest bootstrap --config
-# infraharvest.yaml` writes a root that creates it. Uncomment one:
+# If the storage doesn't exist yet, `arkwarden-import bootstrap --config
+# arkwarden-import.yaml` writes a root that creates it. Uncomment one:
 #
 # backend:
 #   s3:

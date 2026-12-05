@@ -1,14 +1,14 @@
 name: drift
 
-# Checks the roots in infraharvest-out/ for what changed in the cloud since
-# they were applied (infraharvest drift), every day and on demand. It
+# Checks the roots in arkwarden-import-out/ for what changed in the cloud since
+# they were applied (arkwarden-import drift), every day and on demand. It
 # imports nothing. With drift: report it changes no code: it writes each
-# change into the decisions file, infraharvest-out/drift.yaml, for you to
-# decide, and opens or updates a pull request on infraharvest/drift with
+# change into the decisions file, arkwarden-import-out/drift.yaml, for you to
+# decide, and opens or updates a pull request on arkwarden-import/drift with
 # that file and the drift report as its body. Until the roots exist, there
 # is nothing to check and the check is skipped. Drift reads the roots'
-# state, so it needs a backend in infraharvest.yaml and the drift role (see
-# README.md). With environments in infraharvest.yaml, run a job per
+# state, so it needs a backend in arkwarden-import.yaml and the drift role (see
+# README.md). With environments in arkwarden-import.yaml, run a job per
 # environment instead (see README.md).
 on:
   schedule:
@@ -40,7 +40,7 @@ jobs:
     steps:
       - name: Check the repository variables
         env:
-          VERSION: ${{ vars.INFRAHARVEST_VERSION }}
+          VERSION: ${{ vars.ARKWARDEN_IMPORT_VERSION }}
           CLOUD: ${{ vars.CLOUD }}
           AWS_ROLE_ARN: ${{ vars.AWS_DRIFT_ROLE_ARN || vars.AWS_ROLE_ARN }}
           AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
@@ -55,7 +55,7 @@ jobs:
             exit 1
           }
           if [[ -z "$VERSION" ]]; then
-            fail "set the repository variable INFRAHARVEST_VERSION to an infraharvest release, such as v0.1.0"
+            fail "set the repository variable ARKWARDEN_IMPORT_VERSION to an Arkwarden Import release, such as v0.1.0"
           fi
           case "$CLOUD" in
             aws)
@@ -85,7 +85,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.AWS_DRIFT_ROLE_ARN || vars.AWS_ROLE_ARN }}
-          role-session-name: infraharvest-drift-${{ github.run_id }}
+          role-session-name: arkwarden-import-drift-${{ github.run_id }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
       # As in import.yml: OIDC through the ARM_ variables, and the azurerm
       # backend's state read with that identity (Storage Blob Data Reader).
@@ -112,20 +112,20 @@ jobs:
           project_id: ${{ vars.GCP_PROJECT }}
       - name: Create a GitHub App token
         id: app-token
-        if: vars.INFRAHARVEST_APP_CLIENT_ID != ''
+        if: vars.ARKWARDEN_IMPORT_APP_CLIENT_ID != ''
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.INFRAHARVEST_APP_CLIENT_ID }}
-          private-key: ${{ secrets.INFRAHARVEST_APP_PRIVATE_KEY }}
-      # Bump to a release tag's commit once IgnatG/infraharvest has one,
+          client-id: ${{ vars.ARKWARDEN_IMPORT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ARKWARDEN_IMPORT_APP_PRIVATE_KEY }}
+      # Bump to a release tag's commit once arkwarden-io/arkwarden-import has one,
       # with import.yml.
       - name: Check drift
-        id: infraharvest
-        uses: IgnatG/infraharvest/action@b384c8755fdaff08701c53e5402268b41b7f92c3 # main
+        id: arkwarden-import
+        uses: arkwarden-io/arkwarden-import/action@2bff35ccd5140b21872eb60c92a76676662f08a834620a160e1cce39c0a56f15 # main
         with:
           # Where the roots and the report go; the Action's default is infrastructure.
-          out: infraharvest-out
-          version: ${{ vars.INFRAHARVEST_VERSION }}
+          out: arkwarden-import-out
+          version: ${{ vars.ARKWARDEN_IMPORT_VERSION }}
           import: "false"
           drift: report
           # To have the pull request write the cloud's values of the
@@ -134,15 +134,15 @@ jobs:
           # line starting with keep keeps what it matches, and the last
           # rule that matches a change decides:
           # drift: accept
-          # drift-decisions: infraharvest-out/drift.yaml
+          # drift-decisions: arkwarden-import-out/drift.yaml
           # drift-accept: |
           #   attribute=tags.*
           #   keep type=aws_security_group
           pull-request: "true"
           pull-request-token: ${{ steps.app-token.outputs.token || github.token }}
           # Optional: send the run's metadata to a control plane, such as
-          # Infraweaver Cloud (see README.md). Empty, nothing is sent. The
+          # Arkwarden Cloud (see README.md). Empty, nothing is sent. The
           # token is needed only where the control plane can't vouch for this
           # repository through its GitHub App.
-          control-plane-url: ${{ vars.CONTROL_PLANE_URL }}
-          control-plane-token: ${{ secrets.INFRAWEAVER_API_TOKEN }}
+          control-plane-url: ${{ vars.ARKWARDEN_IMPORT_CONTROL_PLANE_URL }}
+          control-plane-token: ${{ secrets.ARKWARDEN_API_TOKEN }}

@@ -1,16 +1,16 @@
-name: infraharvest (control plane)
+name: arkwarden-import (control plane)
 
-# Runs infraharvest when a control plane, such as Infraweaver Cloud, starts
+# Runs Arkwarden Import when a control plane, such as Arkwarden Cloud, starts
 # it from its dashboard: its GitHub App dispatches this workflow on the
 # default branch with a command (import, incremental, drift, discover or
 # verify), the branch it committed the run's file to, and the ID of its
 # request, which the run sends back so the dashboard can show its result.
-# It needs CONTROL_PLANE_URL (see README.md); import.yml, drift.yml and
+# It needs ARKWARDEN_IMPORT_CONTROL_PLANE_URL (see README.md); import.yml, drift.yml and
 # discover.yml keep working without it.
 #
 # Nothing outside these inputs runs. The files the control plane chooses
 # (the selection and the drift decisions) come from a branch it committed
-# them to, infraharvest/control-plane/<request>, never from the inputs, so
+# them to, arkwarden-import/control-plane/<request>, never from the inputs, so
 # they stay in the repository's history. A discover run writes the
 # selection back to that branch, never to the default branch. Each command
 # has a job of its own, with only the permissions it needs.
@@ -23,7 +23,7 @@ on:
         options: [import, incremental, drift, discover, verify]
         default: import
       inputs-ref:
-        description: Branch the control plane committed selection.yaml or drift.yaml to, under infraharvest/control-plane/; empty for neither. A discover run needs it, and commits the selection it lists to it.
+        description: Branch the control plane committed selection.yaml or drift.yaml to, under arkwarden-import/control-plane/; empty for neither. A discover run needs it, and commits the selection it lists to it.
         type: string
         required: false
       request-id:
@@ -66,8 +66,8 @@ jobs:
             exit 1
           fi
           case "$COMMAND" in import|incremental|drift|discover|verify) ;; *) echo "::error::command must be import, incremental, drift, discover or verify"; exit 1 ;; esac
-          if [[ -n "$INPUTS_REF" && ! "$INPUTS_REF" =~ ^infraharvest/control-plane/[A-Za-z0-9._/-]+$ ]]; then
-            echo "::error::inputs-ref must be a branch under infraharvest/control-plane/"
+          if [[ -n "$INPUTS_REF" && ! "$INPUTS_REF" =~ ^arkwarden-import/control-plane/[A-Za-z0-9._/-]+$ ]]; then
+            echo "::error::inputs-ref must be a branch under arkwarden-import/control-plane/"
             exit 1
           fi
           if [[ "$INPUTS_REF" == "$DEFAULT_BRANCH" ]]; then
@@ -85,8 +85,8 @@ jobs:
       - name: Check the repository variables
         env:
           COMMAND: ${{ inputs.command }}
-          VERSION: ${{ vars.INFRAHARVEST_VERSION }}
-          CONTROL_PLANE_URL: ${{ vars.CONTROL_PLANE_URL }}
+          VERSION: ${{ vars.ARKWARDEN_IMPORT_VERSION }}
+          ARKWARDEN_IMPORT_CONTROL_PLANE_URL: ${{ vars.ARKWARDEN_IMPORT_CONTROL_PLANE_URL }}
           CLOUD: ${{ vars.CLOUD }}
           SERVICES: ${{ vars.SERVICES }}
           AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
@@ -102,8 +102,8 @@ jobs:
             echo "::error::$1"
             exit 1
           }
-          [[ -n "$VERSION" ]] || fail "set the repository variable INFRAHARVEST_VERSION to an infraharvest release, such as v0.1.0"
-          [[ -n "$CONTROL_PLANE_URL" ]] || fail "set the repository variable CONTROL_PLANE_URL: a run the control plane starts reports back to it"
+          [[ -n "$VERSION" ]] || fail "set the repository variable ARKWARDEN_IMPORT_VERSION to an Arkwarden Import release, such as v0.1.0"
+          [[ -n "$ARKWARDEN_IMPORT_CONTROL_PLANE_URL" ]] || fail "set the repository variable ARKWARDEN_IMPORT_CONTROL_PLANE_URL: a run the control plane starts reports back to it"
           case "$COMMAND" in
             import|incremental|discover) [[ -n "$SERVICES" ]] || fail "set the repository variable SERVICES to the services to import, comma-separated" ;;
           esac
@@ -128,9 +128,9 @@ jobs:
           esac
 
   # An import and an incremental import, which open or update the pull
-  # request on infraharvest/import as import.yml does, and a drift check,
-  # which opens or updates the one on infraharvest/drift as drift.yml does.
-  infraharvest:
+  # request on arkwarden-import/import as import.yml does, and a drift check,
+  # which opens or updates the one on arkwarden-import/drift as drift.yml does.
+  arkwarden-import:
     needs: check
     if: inputs.command == 'import' || inputs.command == 'incremental' || inputs.command == 'drift'
     runs-on: ubuntu-latest
@@ -152,7 +152,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.inputs-ref }}
-          path: .infraharvest-inputs
+          path: .arkwarden-import-inputs
           persist-credentials: false
           sparse-checkout: |
             selection.yaml
@@ -163,8 +163,8 @@ jobs:
         env:
           COMMAND: ${{ inputs.command }}
         run: |
-          dir=.infraharvest-inputs
-          # infraharvest reads and writes the files: not through a link the
+          dir=.arkwarden-import-inputs
+          # Arkwarden Import reads and writes the files: not through a link the
           # branch committed.
           for file in selection.yaml drift.yaml; do
             if [[ -L "$dir/$file" ]]; then
@@ -188,7 +188,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ inputs.command == 'drift' && (vars.AWS_DRIFT_ROLE_ARN || vars.AWS_ROLE_ARN) || vars.AWS_ROLE_ARN }}
-          role-session-name: infraharvest-${{ inputs.command }}-${{ github.run_id }}
+          role-session-name: arkwarden-import-${{ inputs.command }}-${{ github.run_id }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
       - name: Sign in to Azure
         if: vars.CLOUD == 'azure'
@@ -213,22 +213,22 @@ jobs:
           project_id: ${{ vars.GCP_PROJECT }}
       - name: Create a GitHub App token
         id: app-token
-        if: vars.INFRAHARVEST_APP_CLIENT_ID != ''
+        if: vars.ARKWARDEN_IMPORT_APP_CLIENT_ID != ''
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.INFRAHARVEST_APP_CLIENT_ID }}
-          private-key: ${{ secrets.INFRAHARVEST_APP_PRIVATE_KEY }}
-      # Bump to a release tag's commit once IgnatG/infraharvest has one,
+          client-id: ${{ vars.ARKWARDEN_IMPORT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ARKWARDEN_IMPORT_APP_PRIVATE_KEY }}
+      # Bump to a release tag's commit once arkwarden-io/arkwarden-import has one,
       # with import.yml.
-      - name: Run infraharvest
-        uses: IgnatG/infraharvest/action@b384c8755fdaff08701c53e5402268b41b7f92c3 # main
+      - name: Run Arkwarden Import
+        uses: arkwarden-io/arkwarden-import/action@2bff35ccd5140b21872eb60c92a76676662f08a834620a160e1cce39c0a56f15 # main
         with:
-          out: infraharvest-out
-          version: ${{ vars.INFRAHARVEST_VERSION }}
+          out: arkwarden-import-out
+          version: ${{ vars.ARKWARDEN_IMPORT_VERSION }}
           provider: ${{ vars.CLOUD }}
           services: ${{ vars.SERVICES }}
           regions: ${{ vars.CLOUD != 'azure' && vars.REGIONS || '' }}
-          config: infraharvest.yaml
+          config: arkwarden-import.yaml
           import: ${{ inputs.command != 'drift' }}
           # Both add only what is new to the roots the repository already
           # has, as import.yml does; the run document names the command.
@@ -243,8 +243,8 @@ jobs:
           drift-decisions: ${{ steps.files.outputs.decisions }}
           pull-request: "true"
           pull-request-token: ${{ steps.app-token.outputs.token || github.token }}
-          control-plane-url: ${{ vars.CONTROL_PLANE_URL }}
-          control-plane-token: ${{ secrets.INFRAWEAVER_API_TOKEN }}
+          control-plane-url: ${{ vars.ARKWARDEN_IMPORT_CONTROL_PLANE_URL }}
+          control-plane-token: ${{ secrets.ARKWARDEN_API_TOKEN }}
           control-plane-request-id: ${{ inputs.request-id }}
 
   # A discover run lists the cloud into the selection file and commits it to
@@ -265,18 +265,18 @@ jobs:
           persist-credentials: false
       # The control plane creates the branch. Its selection.yaml, if it has
       # one, keeps the decisions in it when discover lists again. No
-      # credentials are kept while infraharvest runs.
+      # credentials are kept while Arkwarden Import runs.
       - name: Check out the control plane's selection
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.inputs-ref }}
-          path: .infraharvest-inputs
+          path: .arkwarden-import-inputs
           persist-credentials: false
           sparse-checkout: selection.yaml
           sparse-checkout-cone-mode: false
       - name: Refuse a linked selection
         run: |
-          if [[ -L .infraharvest-inputs/selection.yaml ]]; then
+          if [[ -L .arkwarden-import-inputs/selection.yaml ]]; then
             echo "::error::selection.yaml on the branch is a symbolic link"
             exit 1
           fi
@@ -285,7 +285,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          role-session-name: infraharvest-discover-${{ github.run_id }}
+          role-session-name: arkwarden-import-discover-${{ github.run_id }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
       - name: Sign in to Azure
         if: vars.CLOUD == 'azure'
@@ -310,30 +310,30 @@ jobs:
           project_id: ${{ vars.GCP_PROJECT }}
       - name: Discover
         id: discover
-        uses: IgnatG/infraharvest/action@b384c8755fdaff08701c53e5402268b41b7f92c3 # main
+        uses: arkwarden-io/arkwarden-import/action@2bff35ccd5140b21872eb60c92a76676662f08a834620a160e1cce39c0a56f15 # main
         with:
-          out: infraharvest-out
-          version: ${{ vars.INFRAHARVEST_VERSION }}
+          out: arkwarden-import-out
+          version: ${{ vars.ARKWARDEN_IMPORT_VERSION }}
           provider: ${{ vars.CLOUD }}
           services: ${{ vars.SERVICES }}
           regions: ${{ vars.CLOUD != 'azure' && vars.REGIONS || '' }}
-          config: infraharvest.yaml
+          config: arkwarden-import.yaml
           import: "false"
           discover: "true"
-          selection: .infraharvest-inputs/selection.yaml
+          selection: .arkwarden-import-inputs/selection.yaml
           args: ${{ vars.CLOUD == 'google' && format('--projects={0}', vars.GCP_PROJECT) || '' }}
-          control-plane-url: ${{ vars.CONTROL_PLANE_URL }}
-          control-plane-token: ${{ secrets.INFRAWEAVER_API_TOKEN }}
+          control-plane-url: ${{ vars.ARKWARDEN_IMPORT_CONTROL_PLANE_URL }}
+          control-plane-token: ${{ secrets.ARKWARDEN_API_TOKEN }}
           control-plane-request-id: ${{ inputs.request-id }}
       # Only now does a token go on disk, with the branch to push to, after
-      # infraharvest has run. Nothing is written into this checkout: the
+      # Arkwarden Import has run. Nothing is written into this checkout: the
       # commit is built with git's own commands from the branch's tree and
       # the selection file's content.
       - name: Check out the branch to push to
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.inputs-ref }}
-          path: .infraharvest-push
+          path: .arkwarden-import-push
           sparse-checkout: selection.yaml
           sparse-checkout-cone-mode: false
       - name: Commit the selection
@@ -347,17 +347,17 @@ jobs:
             exit 1
           fi
           # Never the default branch, whatever the check said.
-          if [[ "$INPUTS_REF" == "$DEFAULT_BRANCH" || ! "$INPUTS_REF" =~ ^infraharvest/control-plane/[A-Za-z0-9._/-]+$ ]]; then
-            echo "::error::inputs-ref must be a branch under infraharvest/control-plane/, not the default branch"
+          if [[ "$INPUTS_REF" == "$DEFAULT_BRANCH" || ! "$INPUTS_REF" =~ ^arkwarden-import/control-plane/[A-Za-z0-9._/-]+$ ]]; then
+            echo "::error::inputs-ref must be a branch under arkwarden-import/control-plane/, not the default branch"
             exit 1
           fi
           file="$PWD/$SELECTION_FILE"
-          cd .infraharvest-push || exit 1
+          cd .arkwarden-import-push || exit 1
           parent=$(git rev-parse HEAD)
           blob=$(git hash-object -w --no-filters -- "$file")
           # A temporary index holding the branch's tree with this blob as
           # selection.yaml: the working tree is never written.
-          export GIT_INDEX_FILE="$RUNNER_TEMP/infraharvest-push-index"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/arkwarden-import-push-index"
           git read-tree "$parent"
           git update-index --add --cacheinfo "100644,$blob,selection.yaml"
           tree=$(git write-tree)
@@ -367,7 +367,7 @@ jobs:
           fi
           export GIT_AUTHOR_NAME="github-actions[bot]" GIT_COMMITTER_NAME="github-actions[bot]"
           export GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" GIT_COMMITTER_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
-          commit=$(git commit-tree "$tree" -p "$parent" -m "chore: record the selection infraharvest discover listed")
+          commit=$(git commit-tree "$tree" -p "$parent" -m "chore: record the selection arkwarden-import discover listed")
           # No force: a branch that moved since it was checked out fails.
           git push origin "$commit:refs/heads/$INPUTS_REF"
 
@@ -392,7 +392,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.AWS_DRIFT_ROLE_ARN || vars.AWS_ROLE_ARN }}
-          role-session-name: infraharvest-verify-${{ github.run_id }}
+          role-session-name: arkwarden-import-verify-${{ github.run_id }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
       - name: Sign in to Azure
         if: vars.CLOUD == 'azure'
@@ -416,14 +416,14 @@ jobs:
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
           project_id: ${{ vars.GCP_PROJECT }}
       - name: Verify
-        uses: IgnatG/infraharvest/action@b384c8755fdaff08701c53e5402268b41b7f92c3 # main
+        uses: arkwarden-io/arkwarden-import/action@2bff35ccd5140b21872eb60c92a76676662f08a834620a160e1cce39c0a56f15 # main
         with:
-          out: infraharvest-out
-          version: ${{ vars.INFRAHARVEST_VERSION }}
+          out: arkwarden-import-out
+          version: ${{ vars.ARKWARDEN_IMPORT_VERSION }}
           provider: ${{ vars.CLOUD }}
-          config: infraharvest.yaml
+          config: arkwarden-import.yaml
           import: "false"
           verify: "true"
-          control-plane-url: ${{ vars.CONTROL_PLANE_URL }}
-          control-plane-token: ${{ secrets.INFRAWEAVER_API_TOKEN }}
+          control-plane-url: ${{ vars.ARKWARDEN_IMPORT_CONTROL_PLANE_URL }}
+          control-plane-token: ${{ secrets.ARKWARDEN_API_TOKEN }}
           control-plane-request-id: ${{ inputs.request-id }}
