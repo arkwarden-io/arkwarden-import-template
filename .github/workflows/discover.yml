@@ -1,7 +1,7 @@
 name: discover
 
 # Lists what the cloud the repository variables name (see README.md) has,
-# with Arkwarden Import's GitHub Action, into selection.yaml at the repository
+# with ArkWarden Import's GitHub Action, into selection.yaml at the repository
 # root: each resource included or left out, with the reason. It opens or
 # updates a pull request on arkwarden-import/discover with that file alone, to
 # review before importing; import.yml then imports what it includes. Run
@@ -46,7 +46,7 @@ jobs:
             exit 1
           }
           if [[ -z "$VERSION" ]]; then
-            fail "set the repository variable ARKWARDEN_IMPORT_VERSION to an Arkwarden Import release, such as v0.1.0"
+            fail "set the repository variable ARKWARDEN_IMPORT_VERSION to an ArkWarden Import release, such as v0.1.0"
           fi
           if [[ -z "$SERVICES" ]]; then
             fail "set the repository variable SERVICES to the services to discover, comma-separated"
@@ -78,7 +78,7 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           role-session-name: arkwarden-import-discover-${{ github.run_id }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
-      # Arkwarden Import, Terraform and the azurerm backend sign in with the
+      # ArkWarden Import, Terraform and the azurerm backend sign in with the
       # job's GitHub ID token (id-token: write) through these variables,
       # asking for a new token each time, so no Azure CLI login is needed.
       # ARM_USE_AZUREAD reads an azurerm backend's state with that identity

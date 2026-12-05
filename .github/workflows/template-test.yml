@@ -5,13 +5,13 @@ name: template-test
 # copies never run it and may delete this file.
 #
 # lint: actionlint, with shellcheck on each run block, over the workflows;
-# and import.yml and drift.yml must pin one commit of the Arkwarden Import
+# and import.yml and drift.yml must pin one commit of the ArkWarden Import
 # Action and give it only inputs its action.yml at that commit has.
 #
-# e2e: builds Arkwarden Import at that commit and runs the Action from it
+# e2e: builds ArkWarden Import at that commit and runs the Action from it
 # against the Floci AWS emulator, as action-test in arkwarden-io/arkwarden-import
 # does: first with the inputs import.yml gives it on AWS, this repository's
-# arkwarden-import.yaml included, so a configuration Arkwarden Import rejects
+# arkwarden-import.yaml included, so a configuration ArkWarden Import rejects
 # fails it; then, once the roots are applied, with drift.yml's inputs. It
 # doesn't test the cloud sign-ins, installing a release (version), the
 # GitHub App token or opening the pull requests.
@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Find the pinned Arkwarden Import commit
+      - name: Find the pinned ArkWarden Import commit
         id: pin
         run: |
           mapfile -t pins < <(grep -hoE 'arkwarden-io/arkwarden-import/action@[0-9a-f]{64}' .github/workflows/import.yml .github/workflows/drift.yml .github/workflows/discover.yml .github/workflows/arkwarden-import-dispatch.yml | sort -u)
@@ -53,7 +53,7 @@ jobs:
           echo "sha=${pins[0]#*@}" >> "$GITHUB_OUTPUT"
       # Into a subdirectory, so that actionlint checks the inputs this
       # workflow gives ./arkwarden-import/action against its action.yml.
-      - name: Check out Arkwarden Import at that commit
+      - name: Check out ArkWarden Import at that commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: arkwarden-io/arkwarden-import
@@ -69,7 +69,7 @@ jobs:
             while IFS= read -r input; do
               [[ -z "$input" ]] && continue
               if ! grep -qxF -- "$input" <<< "$known"; then
-                echo "::error file=$workflow::the Arkwarden Import Action has no input '$input'"
+                echo "::error file=$workflow::the ArkWarden Import Action has no input '$input'"
                 status=1
               fi
             done < <(yq '.jobs[].steps[] | select((.uses // "") | test("^(arkwarden-io/arkwarden-import|[.]/arkwarden-import)/action(@|$)")) | (.with // {}) | keys | .[]' "$workflow")
@@ -103,7 +103,7 @@ jobs:
       AWS_ACCESS_KEY_ID: test
       AWS_SECRET_ACCESS_KEY: test
       AWS_REGION: us-east-1
-      # As in Arkwarden Import's own workflows: fetch a module the proxy drops
+      # As in ArkWarden Import's own workflows: fetch a module the proxy drops
       # from its repository instead. go.sum still checks it.
       GOPROXY: https://proxy.golang.org|direct
     steps:
@@ -111,7 +111,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check out Arkwarden Import at the pinned commit
+      - name: Check out ArkWarden Import at the pinned commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: arkwarden-io/arkwarden-import
@@ -127,12 +127,12 @@ jobs:
           cache-dependency-path: arkwarden-import/go.sum
       - name: Wait for free disk space
         run: arkwarden-import/.github/scripts/free-disk-space.sh wait
-      - name: Build Arkwarden Import
+      - name: Build ArkWarden Import
         working-directory: arkwarden-import
         run: go build -tags minimal,aws -o "$RUNNER_TEMP/arkwarden-import" .
-      # Arkwarden Import's setup-engines action reads its versions relative to the
+      # ArkWarden Import's setup-engines action reads its versions relative to the
       # repository root, which is ./arkwarden-import here, so read them there.
-      - name: Read the Terraform version Arkwarden Import uses
+      - name: Read the Terraform version ArkWarden Import uses
         id: engines
         working-directory: arkwarden-import
         run: .github/scripts/engine-versions.sh >> "$GITHUB_OUTPUT"

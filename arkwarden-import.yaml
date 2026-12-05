@@ -1,4 +1,4 @@
-# Arkwarden Import configuration, which import.yml passes to the Action
+# ArkWarden Import configuration, which import.yml passes to the Action
 # (config: arkwarden-import.yaml). The provider, services and regions come
 # from the repository variables CLOUD, SERVICES and REGIONS; a flag the
 # workflow passes wins over the same setting here. Every key is described

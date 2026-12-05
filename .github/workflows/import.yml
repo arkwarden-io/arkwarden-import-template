@@ -1,7 +1,7 @@
 name: import
 
 # Imports the cloud the repository variables name (see README.md) into
-# Terraform with Arkwarden Import's GitHub Action, every Monday and on demand.
+# Terraform with ArkWarden Import's GitHub Action, every Monday and on demand.
 # It opens or updates a pull request on arkwarden-import/import with the
 # generated configuration in arkwarden-import-out/, with the import report as
 # its body. Run again, it adds only what is new to the roots the
@@ -51,7 +51,7 @@ jobs:
             exit 1
           }
           if [[ -z "$VERSION" ]]; then
-            fail "set the repository variable ARKWARDEN_IMPORT_VERSION to an Arkwarden Import release, such as v0.1.0"
+            fail "set the repository variable ARKWARDEN_IMPORT_VERSION to an ArkWarden Import release, such as v0.1.0"
           fi
           if [[ -z "$SERVICES" ]]; then
             fail "set the repository variable SERVICES to the services to import, comma-separated"
@@ -83,7 +83,7 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           role-session-name: arkwarden-import-import-${{ github.run_id }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
-      # Arkwarden Import, Terraform and the azurerm backend sign in with the
+      # ArkWarden Import, Terraform and the azurerm backend sign in with the
       # job's GitHub ID token (id-token: write) through these variables,
       # asking for a new token each time, so no Azure CLI login is needed.
       # ARM_USE_AZUREAD reads an azurerm backend's state with that identity
@@ -147,7 +147,7 @@ jobs:
           pull-request: "true"
           pull-request-token: ${{ steps.app-token.outputs.token || github.token }}
           # Optional: send the run's metadata to a control plane, such as
-          # Arkwarden Cloud (see README.md). Empty, nothing is sent. The
+          # ArkWarden Cloud (see README.md). Empty, nothing is sent. The
           # token is needed only where the control plane can't vouch for this
           # repository through its GitHub App.
           control-plane-url: ${{ vars.ARKWARDEN_IMPORT_CONTROL_PLANE_URL }}

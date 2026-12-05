@@ -1,6 +1,6 @@
 name: arkwarden-import (control plane)
 
-# Runs Arkwarden Import when a control plane, such as Arkwarden Cloud, starts
+# Runs ArkWarden Import when a control plane, such as ArkWarden Cloud, starts
 # it from its dashboard: its GitHub App dispatches this workflow on the
 # default branch with a command (import, incremental, drift, discover or
 # verify), the branch it committed the run's file to, and the ID of its
@@ -102,7 +102,7 @@ jobs:
             echo "::error::$1"
             exit 1
           }
-          [[ -n "$VERSION" ]] || fail "set the repository variable ARKWARDEN_IMPORT_VERSION to an Arkwarden Import release, such as v0.1.0"
+          [[ -n "$VERSION" ]] || fail "set the repository variable ARKWARDEN_IMPORT_VERSION to an ArkWarden Import release, such as v0.1.0"
           [[ -n "$ARKWARDEN_IMPORT_CONTROL_PLANE_URL" ]] || fail "set the repository variable ARKWARDEN_IMPORT_CONTROL_PLANE_URL: a run the control plane starts reports back to it"
           case "$COMMAND" in
             import|incremental|discover) [[ -n "$SERVICES" ]] || fail "set the repository variable SERVICES to the services to import, comma-separated" ;;
@@ -164,7 +164,7 @@ jobs:
           COMMAND: ${{ inputs.command }}
         run: |
           dir=.arkwarden-import-inputs
-          # Arkwarden Import reads and writes the files: not through a link the
+          # ArkWarden Import reads and writes the files: not through a link the
           # branch committed.
           for file in selection.yaml drift.yaml; do
             if [[ -L "$dir/$file" ]]; then
@@ -220,7 +220,7 @@ jobs:
           private-key: ${{ secrets.ARKWARDEN_IMPORT_APP_PRIVATE_KEY }}
       # Bump to a release tag's commit once arkwarden-io/arkwarden-import has one,
       # with import.yml.
-      - name: Run Arkwarden Import
+      - name: Run ArkWarden Import
         uses: arkwarden-io/arkwarden-import/action@2bff35ccd5140b21872eb60c92a76676662f08a834620a160e1cce39c0a56f15 # main
         with:
           out: arkwarden-import-out
@@ -265,7 +265,7 @@ jobs:
           persist-credentials: false
       # The control plane creates the branch. Its selection.yaml, if it has
       # one, keeps the decisions in it when discover lists again. No
-      # credentials are kept while Arkwarden Import runs.
+      # credentials are kept while ArkWarden Import runs.
       - name: Check out the control plane's selection
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -326,7 +326,7 @@ jobs:
           control-plane-token: ${{ secrets.ARKWARDEN_API_TOKEN }}
           control-plane-request-id: ${{ inputs.request-id }}
       # Only now does a token go on disk, with the branch to push to, after
-      # Arkwarden Import has run. Nothing is written into this checkout: the
+      # ArkWarden Import has run. Nothing is written into this checkout: the
       # commit is built with git's own commands from the branch's tree and
       # the selection file's content.
       - name: Check out the branch to push to
