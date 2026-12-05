@@ -1,5 +1,5 @@
 # What stays out of version control outside the output directory.
-# Arkwarden Import writes its own .gitignore into the output directory
+# ArkWarden Import writes its own .gitignore into the output directory
 # (arkwarden-import-out/.gitignore) on the first import, for the roots' local
 # state, plans, .terraform/, .tfvars files and its .arkwarden-import/
 # checkpoints; a merged root's .gitignore then keeps vars/**/*.tfvars in.

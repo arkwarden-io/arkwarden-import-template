@@ -1,6 +1,6 @@
-# Arkwarden Import template
+# ArkWarden Import template
 
-A GitHub template repository that sets up a new repository to bring an existing AWS account, Azure subscription or Google Cloud project under Terraform with [Arkwarden Import](https://github.com/arkwarden-io/arkwarden-import)'s [GitHub Action](https://github.com/arkwarden-io/arkwarden-import/blob/main/action/README.md). The workflows only read the cloud and write files; nothing is applied until you apply it.
+A GitHub template repository that sets up a new repository to bring an existing AWS account, Azure subscription or Google Cloud project under Terraform with [ArkWarden Import](https://github.com/arkwarden-io/arkwarden-import)'s [GitHub Action](https://github.com/arkwarden-io/arkwarden-import/blob/main/action/README.md). The workflows only read the cloud and write files; nothing is applied until you apply it.
 
 ## What you get
 
@@ -10,13 +10,13 @@ A GitHub template repository that sets up a new repository to bring an existing 
 | [`.github/workflows/import.yml`](.github/workflows/import.yml) | Every Monday at 06:00 UTC, and when you run it: imports the services you name (what `selection.yaml` includes, once it is there) into Terraform roots under `arkwarden-import-out/`, and opens or updates a pull request on `arkwarden-import/import` with the configuration, the import report as its body. Later runs add only what is new to the roots the repository has. |
 | [`.github/workflows/drift.yml`](.github/workflows/drift.yml) | Every day at 05:00 UTC, and when you run it: checks the applied roots for changes made in the cloud since, and opens or updates a pull request on `arkwarden-import/drift` with the drift report and the decisions file, `arkwarden-import-out/drift.yaml`. With [several environments](#several-environments), one job and one pull request per environment. |
 | [`.github/workflows/arkwarden-import-dispatch.yml`](.github/workflows/arkwarden-import-dispatch.yml) | Only with a control plane (step 9): runs a discover, an import, an incremental import, a drift check or a verify when you start one from the control plane's dashboard, and reports the result back to it. Without `ARKWARDEN_IMPORT_CONTROL_PLANE_URL` it is never started, and you can delete it. |
-| [`arkwarden-import.yaml`](arkwarden-import.yaml) | Arkwarden Import's configuration: the state backend of the generated roots, and environments. |
+| [`arkwarden-import.yaml`](arkwarden-import.yaml) | ArkWarden Import's configuration: the state backend of the generated roots, and environments. |
 | [`.github/workflows/template-test.yml`](.github/workflows/template-test.yml) | Tests the template. It runs only in `arkwarden-io/arkwarden-import-template`; in your repository every job is skipped, and you can delete it. |
 
 Instead of a pull request, the import can [commit straight to a branch](#committing-straight-to-a-branch).
 
 > [!IMPORTANT]
-> Arkwarden Import has no release yet. The Action installs the release that the `ARKWARDEN_IMPORT_VERSION` variable names and verifies its signature, so the workflows can't run until a release exists. The workflows pin the Action to a commit on Arkwarden Import's `main` (`arkwarden-io/arkwarden-import/action@<sha> # main`). Once a release exists, change that pin in `import.yml` and `drift.yml` to the commit of the release tag.
+> ArkWarden Import has no release yet. The Action installs the release that the `ARKWARDEN_IMPORT_VERSION` variable names and verifies its signature, so the workflows can't run until a release exists. The workflows pin the Action to a commit on ArkWarden Import's `main` (`arkwarden-io/arkwarden-import/action@<sha> # main`). Once a release exists, change that pin in `import.yml` and `drift.yml` to the commit of the release tag.
 
 ## Setup
 
@@ -65,7 +65,7 @@ az ad app federated-credential create --id <application (client) ID> --parameter
 }'
 ```
 
-Then apply `permissions/azure` with `principal_id` set to the object ID of its service principal, which assigns Reader. For drift, apply `permissions/azure-drift` with `assign_reader=false`, which assigns Storage Blob Data Reader on the state's container. The workflows sign in by setting `ARM_USE_OIDC` and the `ARM_*` IDs, which Arkwarden Import, Terraform and the azurerm backend all read, so the Azure CLI isn't used.
+Then apply `permissions/azure` with `principal_id` set to the object ID of its service principal, which assigns Reader. For drift, apply `permissions/azure-drift` with `assign_reader=false`, which assigns Storage Blob Data Reader on the state's container. The workflows sign in by setting `ARM_USE_OIDC` and the `ARM_*` IDs, which ArkWarden Import, Terraform and the azurerm backend all read, so the Azure CLI isn't used.
 
 **Google Cloud.** Create a workload identity pool and provider for GitHub, limited to this repository, and let it impersonate a service account:
 
@@ -92,7 +92,7 @@ Under **Settings → Secrets and variables → Actions → Variables**, or with 
 
 | Variable | For | Value |
 |---|---|---|
-| `ARKWARDEN_IMPORT_VERSION` | all | The Arkwarden Import release to install, such as `v0.1.0`. No release exists yet (see above). |
+| `ARKWARDEN_IMPORT_VERSION` | all | The ArkWarden Import release to install, such as `v0.1.0`. No release exists yet (see above). |
 | `CLOUD` | all | `aws`, `azure` or `google` |
 | `SERVICES` | import | Services to import, comma-separated. For AWS, such as `vpc,subnet,sg,s3,iam`. For Azure, `resource_graph`. For Google Cloud, `cloud_asset` or `*`. `arkwarden-import services <provider>` lists them. |
 | `REGIONS` | AWS, Google Cloud | Comma-separated. For AWS, such as `eu-west-2,us-east-1`; by default, the region the sign-in uses. For Google Cloud, `global` plus your regions, such as `global,europe-west2`; by default, `global`. Azure takes none: leave it unset. |
@@ -122,7 +122,7 @@ The workflows then open the pull requests with the app's token. The token lasts 
 
 ### 7. Discover, then review
 
-Under **Actions → discover → Run workflow**, or `gh workflow run discover.yml`. A pull request titled "Review the resources arkwarden-import discovered" adds `selection.yaml`: each resource with `include: true` or `false`, and the reason for what discover leaves out, such as what the cloud created itself or another tool manages. Change `include` where you disagree, then merge it. A control plane that reads the file, such as Arkwarden Cloud's Discovery page, shows the same summary. Skip this step to import everything the default selection includes.
+Under **Actions → discover → Run workflow**, or `gh workflow run discover.yml`. A pull request titled "Review the resources arkwarden-import discovered" adds `selection.yaml`: each resource with `include: true` or `false`, and the reason for what discover leaves out, such as what the cloud created itself or another tool manages. Change `include` where you disagree, then merge it. A control plane that reads the file, such as ArkWarden Cloud's Discovery page, shows the same summary. Skip this step to import everything the default selection includes.
 
 ### 8. Run the import
 
@@ -136,10 +136,10 @@ The job summary shows the import report. When the run finishes, a pull request t
 
 ### 9. Optional: see the runs in a control plane
 
-The workflows can send each run's metadata (the documents `arkwarden-import export` writes, no attribute values) to a control plane, such as [Arkwarden Cloud](https://arkwarden.io), which shows the runs, cloud accounts and inventories. Off until you set it:
+The workflows can send each run's metadata (the documents `arkwarden-import export` writes, no attribute values) to a control plane, such as [ArkWarden Cloud](https://arkwarden.io), which shows the runs, cloud accounts and inventories. Off until you set it:
 
 1. Set the variable `ARKWARDEN_IMPORT_CONTROL_PLANE_URL` to the control plane's URL.
-2. Either install the control plane's GitHub App on this repository's owner, which lets the job's GitHub ID token vouch for the repository, or set the secret `ARKWARDEN_API_TOKEN` to a token the control plane issued (on Arkwarden Cloud, an organisation token with the Report results scope).
+2. Either install the control plane's GitHub App on this repository's owner, which lets the job's GitHub ID token vouch for the repository, or set the secret `ARKWARDEN_API_TOKEN` to a token the control plane issued (on ArkWarden Cloud, an organisation token with the Report results scope).
 
 See [Sending a run to a control plane](https://github.com/arkwarden-io/arkwarden-import/blob/main/action/README.md#sending-a-run-to-a-control-plane).
 
@@ -207,8 +207,8 @@ If one account, subscription or project holds every environment, split by tags, 
 
 ## Keeping it up to date
 
-Dependabot (`.github/dependabot.yml`) opens a weekly pull request for actions that have a new release. Every action is pinned to a full commit SHA, with the release in a comment. Update the Arkwarden Import Action pin and `ARKWARDEN_IMPORT_VERSION` yourself.
+Dependabot (`.github/dependabot.yml`) opens a weekly pull request for actions that have a new release. Every action is pinned to a full commit SHA, with the release in a comment. Update the ArkWarden Import Action pin and `ARKWARDEN_IMPORT_VERSION` yourself.
 
 ## License
 
-[MIT No Attribution](LICENSE) (MIT-0). You can copy, change and use what this template gives you without keeping the copyright notice, so a repository made from it carries no license obligation. Arkwarden Import itself is licensed separately.
+[MIT No Attribution](LICENSE) (MIT-0). You can copy, change and use what this template gives you without keeping the copyright notice, so a repository made from it carries no license obligation. ArkWarden Import itself is licensed separately.
