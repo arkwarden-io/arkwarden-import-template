@@ -1,0 +1,62 @@
+name: Bug report
+description: Something in the template's workflows or configuration that is wrong, such as a workflow that fails or a pull request that isn't opened.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Thank you for reporting it. Report security vulnerabilities privately
+        instead, as SECURITY.md says. Before pasting output, remove what you
+        don't want public: account, subscription and project IDs, resource
+        names and secrets.
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: Workflow
+      options:
+        - discover
+        - import
+        - drift
+        - arkwarden-import-dispatch
+        - Setup (README steps)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Cloud
+      options:
+        - AWS
+        - Azure
+        - Google Cloud
+        - Not specific to a cloud
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Template commit and ArkWarden Import version
+      description: >-
+        The commit of the template your repository was created from, if you
+        know it, and the `ARKWARDEN_IMPORT_VERSION` you use.
+      placeholder: abc1234, v0.1.0
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What went wrong, and the step or job it happened in.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output
+      description: The log lines around the problem.
+      render: text
