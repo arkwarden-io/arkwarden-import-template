@@ -1,17 +1,17 @@
 name: template-test
 
-# Tests the template in IgnatG/infraharvest-template itself. Every job is
+# Tests the template in arkwarden-io/arkwarden-import-template itself. Every job is
 # skipped in a repository made from the template (the if on each job), so
 # copies never run it and may delete this file.
 #
 # lint: actionlint, with shellcheck on each run block, over the workflows;
-# and import.yml and drift.yml must pin one commit of the infraharvest
+# and import.yml and drift.yml must pin one commit of the Arkwarden Import
 # Action and give it only inputs its action.yml at that commit has.
 #
-# e2e: builds infraharvest at that commit and runs the Action from it
-# against the Floci AWS emulator, as action-test in IgnatG/infraharvest
+# e2e: builds Arkwarden Import at that commit and runs the Action from it
+# against the Floci AWS emulator, as action-test in arkwarden-io/arkwarden-import
 # does: first with the inputs import.yml gives it on AWS, this repository's
-# infraharvest.yaml included, so a configuration infraharvest rejects
+# arkwarden-import.yaml included, so a configuration Arkwarden Import rejects
 # fails it; then, once the roots are applied, with drift.yml's inputs. It
 # doesn't test the cloud sign-ins, installing a release (version), the
 # GitHub App token or opening the pull requests.
@@ -32,7 +32,7 @@ defaults:
 
 jobs:
   lint:
-    if: github.repository == 'IgnatG/infraharvest-template'
+    if: github.repository == 'arkwarden-io/arkwarden-import-template'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -42,37 +42,37 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Find the pinned infraharvest commit
+      - name: Find the pinned Arkwarden Import commit
         id: pin
         run: |
-          mapfile -t pins < <(grep -hoE 'IgnatG/infraharvest/action@[0-9a-f]{40}' .github/workflows/import.yml .github/workflows/drift.yml .github/workflows/discover.yml .github/workflows/infraharvest-dispatch.yml | sort -u)
+          mapfile -t pins < <(grep -hoE 'arkwarden-io/arkwarden-import/action@[0-9a-f]{64}' .github/workflows/import.yml .github/workflows/drift.yml .github/workflows/discover.yml .github/workflows/arkwarden-import-dispatch.yml | sort -u)
           if [[ ${#pins[@]} -ne 1 ]]; then
-            echo "::error::import.yml, drift.yml, discover.yml and infraharvest-dispatch.yml must pin one commit of IgnatG/infraharvest/action; found: ${pins[*]:-none}"
+            echo "::error::import.yml, drift.yml, discover.yml and arkwarden-import-dispatch.yml must pin one commit of arkwarden-io/arkwarden-import/action; found: ${pins[*]:-none}"
             exit 1
           fi
           echo "sha=${pins[0]#*@}" >> "$GITHUB_OUTPUT"
       # Into a subdirectory, so that actionlint checks the inputs this
-      # workflow gives ./infraharvest/action against its action.yml.
-      - name: Check out infraharvest at that commit
+      # workflow gives ./arkwarden-import/action against its action.yml.
+      - name: Check out Arkwarden Import at that commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: IgnatG/infraharvest
+          repository: arkwarden-io/arkwarden-import
           ref: ${{ steps.pin.outputs.sha }}
-          path: infraharvest
+          path: arkwarden-import
           persist-credentials: false
       # yq is mikefarah's, which the runner image has.
       - name: Check the Action's inputs
         run: |
-          known=$(yq '.inputs | keys | .[]' infraharvest/action/action.yml)
+          known=$(yq '.inputs | keys | .[]' arkwarden-import/action/action.yml)
           status=0
           for workflow in .github/workflows/*.yml; do
             while IFS= read -r input; do
               [[ -z "$input" ]] && continue
               if ! grep -qxF -- "$input" <<< "$known"; then
-                echo "::error file=$workflow::the infraharvest Action has no input '$input'"
+                echo "::error file=$workflow::the Arkwarden Import Action has no input '$input'"
                 status=1
               fi
-            done < <(yq '.jobs[].steps[] | select((.uses // "") | test("^(IgnatG/infraharvest|[.]/infraharvest)/action(@|$)")) | (.with // {}) | keys | .[]' "$workflow")
+            done < <(yq '.jobs[].steps[] | select((.uses // "") | test("^(arkwarden-io/arkwarden-import|[.]/arkwarden-import)/action(@|$)")) | (.with // {}) | keys | .[]' "$workflow")
           done
           exit "$status"
       # Dependabot doesn't update this: bump the version and its checksum
@@ -95,7 +95,7 @@ jobs:
 
   e2e:
     needs: lint
-    if: github.repository == 'IgnatG/infraharvest-template'
+    if: github.repository == 'arkwarden-io/arkwarden-import-template'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -103,7 +103,7 @@ jobs:
       AWS_ACCESS_KEY_ID: test
       AWS_SECRET_ACCESS_KEY: test
       AWS_REGION: us-east-1
-      # As in infraharvest's own workflows: fetch a module the proxy drops
+      # As in Arkwarden Import's own workflows: fetch a module the proxy drops
       # from its repository instead. go.sum still checks it.
       GOPROXY: https://proxy.golang.org|direct
     steps:
@@ -111,30 +111,30 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check out infraharvest at the pinned commit
+      - name: Check out Arkwarden Import at the pinned commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: IgnatG/infraharvest
+          repository: arkwarden-io/arkwarden-import
           ref: ${{ needs.lint.outputs.sha }}
-          path: infraharvest
+          path: arkwarden-import
           persist-credentials: false
       - name: Free disk space
-        run: infraharvest/.github/scripts/free-disk-space.sh start
+        run: arkwarden-import/.github/scripts/free-disk-space.sh start
       - name: Install Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: infraharvest/go.mod
-          cache-dependency-path: infraharvest/go.sum
+          go-version-file: arkwarden-import/go.mod
+          cache-dependency-path: arkwarden-import/go.sum
       - name: Wait for free disk space
-        run: infraharvest/.github/scripts/free-disk-space.sh wait
-      - name: Build infraharvest
-        working-directory: infraharvest
-        run: go build -tags minimal,aws -o "$RUNNER_TEMP/infraharvest" .
-      # infraharvest's setup-engines action reads its versions relative to the
-      # repository root, which is ./infraharvest here, so read them there.
-      - name: Read the Terraform version infraharvest uses
+        run: arkwarden-import/.github/scripts/free-disk-space.sh wait
+      - name: Build Arkwarden Import
+        working-directory: arkwarden-import
+        run: go build -tags minimal,aws -o "$RUNNER_TEMP/arkwarden-import" .
+      # Arkwarden Import's setup-engines action reads its versions relative to the
+      # repository root, which is ./arkwarden-import here, so read them there.
+      - name: Read the Terraform version Arkwarden Import uses
         id: engines
-        working-directory: infraharvest
+        working-directory: arkwarden-import
         run: .github/scripts/engine-versions.sh >> "$GITHUB_OUTPUT"
       - name: Install Terraform
         uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
@@ -143,21 +143,21 @@ jobs:
           terraform_version: ${{ steps.engines.outputs.terraform }}
       - name: Start Floci and create a queue
         run: |
-          docker compose -f infraharvest/e2e/compose.yaml up -d --wait
-          aws sqs create-queue --queue-name infraharvest-template
+          docker compose -f arkwarden-import/e2e/compose.yaml up -d --wait
+          aws sqs create-queue --queue-name arkwarden-import-template
       # import.yml's inputs on AWS, with SERVICES sqs and REGIONS us-east-1,
       # and binary instead of version.
       - name: Run the Action as import.yml does
         id: import
-        uses: ./infraharvest/action
+        uses: ./arkwarden-import/action
         with:
           # Where the roots and the report go; the Action's default is infrastructure.
-          out: infraharvest-out
-          binary: ${{ runner.temp }}/infraharvest
+          out: arkwarden-import-out
+          binary: ${{ runner.temp }}/arkwarden-import
           provider: aws
           services: sqs
           regions: us-east-1
-          config: infraharvest.yaml
+          config: arkwarden-import.yaml
           incremental: "true"
       # Exit code 0: every root passed the verification gate, a plan that
       # imports the queue and changes nothing else among its checks.
@@ -168,8 +168,8 @@ jobs:
         run: |
           test "$EXIT_CODE" = 0
           test -f "$REPORT"
-          test -f infraharvest-out/.gitignore
-          grep -r --include=imports.tf "aws_sqs_queue" infraharvest-out
+          test -f arkwarden-import-out/.gitignore
+          grep -r --include=imports.tf "aws_sqs_queue" arkwarden-import-out
       # The state goes outside the roots, as a backend keeps it. Once
       # applied, each root must plan with no changes.
       - name: Apply the roots and plan them again
@@ -183,17 +183,17 @@ jobs:
             terraform -chdir="$root" init -input=false
             terraform -chdir="$root" apply -input=false -auto-approve
             terraform -chdir="$root" plan -input=false -detailed-exitcode
-          done < <(find infraharvest-out -name imports.tf -not -path '*/.terraform/*')
+          done < <(find arkwarden-import-out -name imports.tf -not -path '*/.terraform/*')
           test "$n" -gt 0
       # drift.yml's inputs, on the applied roots: nothing changed in the
       # cloud since, so no drift.
       - name: Run the Action as drift.yml does
         id: drift
-        uses: ./infraharvest/action
+        uses: ./arkwarden-import/action
         with:
           # Where the roots and the report go; the Action's default is infrastructure.
-          out: infraharvest-out
-          binary: ${{ runner.temp }}/infraharvest
+          out: arkwarden-import-out
+          binary: ${{ runner.temp }}/arkwarden-import
           import: "false"
           drift: report
       - name: Check the drift check
@@ -207,4 +207,4 @@ jobs:
           test -f "$DRIFT_REPORT"
       - name: Floci logs
         if: failure()
-        run: docker compose -f infraharvest/e2e/compose.yaml logs
+        run: docker compose -f arkwarden-import/e2e/compose.yaml logs

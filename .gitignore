@@ -1,7 +1,7 @@
 # What stays out of version control outside the output directory.
-# infraharvest writes its own .gitignore into the output directory
-# (infraharvest-out/.gitignore) on the first import, for the roots' local
-# state, plans, .terraform/, .tfvars files and its .infraharvest/
+# Arkwarden Import writes its own .gitignore into the output directory
+# (arkwarden-import-out/.gitignore) on the first import, for the roots' local
+# state, plans, .terraform/, .tfvars files and its .arkwarden-import/
 # checkpoints; a merged root's .gitignore then keeps vars/**/*.tfvars in.
 # Nothing here ignores what that file keeps in version control.
 
@@ -17,10 +17,10 @@ override.tf.json
 *_override.tf
 *_override.tf.json
 
-# What infraharvest discover saves before the first import has written the
+# What arkwarden-import discover saves before the first import has written the
 # output's .gitignore: every listed resource's attributes, as sensitive as
 # state.
-.infraharvest/
+.arkwarden-import/
 
 # The credentials file google-github-actions/auth writes into the
 # workspace.
