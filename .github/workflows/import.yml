@@ -30,6 +30,8 @@ defaults:
 
 jobs:
   import:
+    # The template itself has nothing to import; repositories made from it run on schedule.
+    if: github.event_name != 'schedule' || !github.event.repository.is_template
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
