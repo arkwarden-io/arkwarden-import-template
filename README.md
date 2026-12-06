@@ -15,8 +15,8 @@ A GitHub template repository that sets up a new repository to bring an existing 
 
 Instead of a pull request, the import can [commit straight to a branch](#committing-straight-to-a-branch).
 
-> [!IMPORTANT]
-> ArkWarden Import has no release yet. The Action installs the release that the `ARKWARDEN_IMPORT_VERSION` variable names and verifies its signature, so the workflows can't run until a release exists. The workflows pin the Action to a commit on ArkWarden Import's `main` (`arkwarden-io/arkwarden-import/action@<sha> # main`). Once a release exists, change that pin in `import.yml` and `drift.yml` to the commit of the release tag.
+> [!NOTE]
+> The Action installs the release that the `ARKWARDEN_IMPORT_VERSION` variable names and verifies its signature. The workflows pin the Action to the commit of the `v0.1.0` release tag (`arkwarden-io/arkwarden-import/action@<sha> # v0.1.0`). When you move to a newer release, set the variable to it and change that pin in every workflow to the commit of the new tag.
 
 ## Setup
 
@@ -92,7 +92,7 @@ Under **Settings → Secrets and variables → Actions → Variables**, or with 
 
 | Variable | For | Value |
 |---|---|---|
-| `ARKWARDEN_IMPORT_VERSION` | all | The ArkWarden Import release to install, such as `v0.1.0`. No release exists yet (see above). |
+| `ARKWARDEN_IMPORT_VERSION` | all | The ArkWarden Import release to install, such as `v0.1.0`. |
 | `CLOUD` | all | `aws`, `azure` or `google` |
 | `SERVICES` | import | Services to import, comma-separated. For AWS, such as `vpc,subnet,sg,s3,iam`. For Azure, `resource_graph`. For Google Cloud, `cloud_asset` or `*`. `arkwarden-import services <provider>` lists them. |
 | `REGIONS` | AWS, Google Cloud | Comma-separated. For AWS, such as `eu-west-2,us-east-1`; by default, the region the sign-in uses. For Google Cloud, `global` plus your regions, such as `global,europe-west2`; by default, `global`. Azure takes none: leave it unset. |
@@ -192,7 +192,7 @@ jobs:
         with:
           role-to-assume: ${{ matrix.role }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
-      - uses: arkwarden-io/arkwarden-import/action@<the same commit> # main
+      - uses: arkwarden-io/arkwarden-import/action@<the same commit> # v0.1.0
         with:
           version: ${{ vars.ARKWARDEN_IMPORT_VERSION }}
           import: "false"

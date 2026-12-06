@@ -121,7 +121,7 @@ jobs:
       # with import.yml.
       - name: Check drift
         id: arkwarden-import
-        uses: arkwarden-io/arkwarden-import/action@2bff35ccd5140b21872eb60c92a76676662f08a834620a160e1cce39c0a56f15 # main
+        uses: arkwarden-io/arkwarden-import/action@813f61f8bf02d13c3dc74c8b9453fa380923886fd818be6aa526e265dde3bfde # v0.1.0
         with:
           # Where the roots and the report go; the Action's default is infrastructure.
           out: arkwarden-import-out
