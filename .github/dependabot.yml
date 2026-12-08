@@ -7,3 +7,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # HashiCorp CI breach (5 Dec 2026): release signing keys were stolen, so a
+    # new HashiCorp release can be correctly signed and hostile. Held until
+    # HashiCorp confirms rotation; setup-terraform installs the Terraform
+    # version pinned by ArkWarden Import.
+    ignore:
+      - dependency-name: "hashicorp/*"
