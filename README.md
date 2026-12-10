@@ -92,6 +92,8 @@ For drift, also set a `backend` in [`arkwarden-import.yaml`](arkwarden-import.ya
 
 Under **Settings → Secrets and variables → Actions → Variables**, or with `gh variable set <NAME> --body <value>`:
 
+Until the required ones are set, the scheduled import and drift runs skip with a notice instead of failing. A run you start by hand fails and lists what is missing.
+
 | Variable | For | Value |
 |---|---|---|
 | `ARKWARDEN_IMPORT_VERSION` | all | The ArkWarden Import release to install, such as `v0.1.0`. |
