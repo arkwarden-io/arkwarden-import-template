@@ -75,6 +75,22 @@ jobs:
             done < <(yq '.jobs[].steps[] | select((.uses // "") | test("^(arkwarden-io/arkwarden-import|[.]/arkwarden-import)/action(@|$)")) | (.with // {}) | keys | .[]' "$workflow")
           done
           exit "$status"
+      # Dependabot can't update the snippets in README.md, so they must keep
+      # the pins the workflows have.
+      - name: Check the README pins match the workflows
+        run: |
+          status=0
+          while read -r action; do
+            workflow_pins=$(grep -hoE "uses: $action@[0-9a-f]{40,64}" .github/workflows/import.yml .github/workflows/drift.yml .github/workflows/discover.yml .github/workflows/arkwarden-import-dispatch.yml | sed 's/^uses: //' | sort -u)
+            while read -r pin; do
+              [[ -n "$pin" ]] || continue
+              if ! grep -qxF -- "$pin" <<< "$workflow_pins"; then
+                echo "::error file=README.md::README.md pins $pin, which the workflows don't"
+                status=1
+              fi
+            done < <(grep -oE "$action@[0-9a-f]{40,64}" README.md | sort -u)
+          done < <(grep -oE '[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40,64}' README.md | sed 's/@.*//' | grep -v '^arkwarden-io/' | sort -u)
+          exit "$status"
       # Dependabot doesn't update this: bump the version and its checksum
       # (actionlint_<version>_checksums.txt of the release) together.
       - name: Install actionlint
