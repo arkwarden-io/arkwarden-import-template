@@ -22,11 +22,13 @@ Instead of a pull request, the import can [commit straight to a branch](#committ
 
 ### 1. Create the repository
 
-Click **Use this template** on GitHub, or:
+Create it as a **private** repository: click **Use this template**, then choose **Private** as the visibility, or:
 
 ```sh
 gh repo create <owner>/<name> --template arkwarden-io/arkwarden-import-template --private --clone
 ```
+
+The workflows put an inventory of your cloud into pull requests, job summaries and logs, which anyone can read in a public repository. Each workflow therefore refuses to run in a public one. Setting the repository variable `ARKWARDEN_IMPORT_ALLOW_PUBLIC_REPOSITORY` to `true` accepts that, and is only for an account whose inventory you are happy to publish.
 
 ### 2. Pick the cloud
 
@@ -109,6 +111,7 @@ Until the required ones are set, the scheduled import and drift runs skip with a
 | `GCP_PROJECT` | Google Cloud | The project ID to import, passed as `--projects` |
 | `MANAGED_STATE` | optional | Leave it empty at first. Set it to `backend` once the roots are applied and their `imports.tf` deleted (see [Next](#next)). |
 | `ARKWARDEN_IMPORT_APP_CLIENT_ID` | optional | A GitHub App's client ID (step 6) |
+| `ARKWARDEN_IMPORT_ALLOW_PUBLIC_REPOSITORY` | optional | Leave it unset. `true` lets the workflows run in a public repository (see step 1). |
 
 ### 5. Let workflows open pull requests
 

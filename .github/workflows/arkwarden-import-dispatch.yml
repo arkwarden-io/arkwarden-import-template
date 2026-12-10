@@ -85,6 +85,8 @@ jobs:
       - name: Check the repository variables
         env:
           COMMAND: ${{ inputs.command }}
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+          ALLOW_PUBLIC: ${{ vars.ARKWARDEN_IMPORT_ALLOW_PUBLIC_REPOSITORY }}
           VERSION: ${{ vars.ARKWARDEN_IMPORT_VERSION }}
           ARKWARDEN_IMPORT_CONTROL_PLANE_URL: ${{ vars.ARKWARDEN_IMPORT_CONTROL_PLANE_URL }}
           CLOUD: ${{ vars.CLOUD }}
@@ -126,6 +128,11 @@ jobs:
               fail "set the repository variable CLOUD to aws, azure or google, not '$CLOUD'"
               ;;
           esac
+          # A public repository shows its pull requests, job summaries and
+          # logs to everyone, and these carry an inventory of the cloud.
+          if [[ "$REPOSITORY_PRIVATE" != "true" && "$ALLOW_PUBLIC" != "true" ]]; then
+            fail "this repository is public, or its visibility can't be read, so the pull requests, job summaries and logs of this workflow would publish an inventory of your cloud. Make the repository private. To accept that, set the repository variable ARKWARDEN_IMPORT_ALLOW_PUBLIC_REPOSITORY to true."
+          fi
 
   # An import and an incremental import, which open or update the pull
   # request on arkwarden-import/import as import.yml does, and a drift check,

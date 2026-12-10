@@ -46,6 +46,8 @@ jobs:
         id: variables
         env:
           EVENT_NAME: ${{ github.event_name }}
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+          ALLOW_PUBLIC: ${{ vars.ARKWARDEN_IMPORT_ALLOW_PUBLIC_REPOSITORY }}
           VERSION: ${{ vars.ARKWARDEN_IMPORT_VERSION }}
           CLOUD: ${{ vars.CLOUD }}
           SERVICES: ${{ vars.SERVICES }}
@@ -91,6 +93,12 @@ jobs:
               exit 0
             fi
             echo "::error::set the repository variables (see README.md): $list"
+            exit 1
+          fi
+          # A public repository shows its pull requests, job summaries and
+          # logs to everyone, and these carry an inventory of the cloud.
+          if [[ "$REPOSITORY_PRIVATE" != "true" && "$ALLOW_PUBLIC" != "true" ]]; then
+            echo "::error::this repository is public, or its visibility can't be read, so the pull requests, job summaries and logs of this workflow would publish an inventory of your cloud. Make the repository private. To accept that, set the repository variable ARKWARDEN_IMPORT_ALLOW_PUBLIC_REPOSITORY to true."
             exit 1
           fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
