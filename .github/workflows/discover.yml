@@ -30,6 +30,8 @@ jobs:
     steps:
       - name: Check the repository variables
         env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+          ALLOW_PUBLIC: ${{ vars.ARKWARDEN_IMPORT_ALLOW_PUBLIC_REPOSITORY }}
           VERSION: ${{ vars.ARKWARDEN_IMPORT_VERSION }}
           CLOUD: ${{ vars.CLOUD }}
           SERVICES: ${{ vars.SERVICES }}
@@ -67,6 +69,11 @@ jobs:
               fail "set the repository variable CLOUD to aws, azure or google, not '$CLOUD'"
               ;;
           esac
+          # A public repository shows its pull requests, job summaries and
+          # logs to everyone, and these carry an inventory of the cloud.
+          if [[ "$REPOSITORY_PRIVATE" != "true" && "$ALLOW_PUBLIC" != "true" ]]; then
+            fail "this repository is public, or its visibility can't be read, so the pull requests, job summaries and logs of this workflow would publish an inventory of your cloud. Make the repository private. To accept that, set the repository variable ARKWARDEN_IMPORT_ALLOW_PUBLIC_REPOSITORY to true."
+          fi
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -22,11 +22,13 @@ Instead of a pull request, the import can [commit straight to a branch](#committ
 
 ### 1. Create the repository
 
-Click **Use this template** on GitHub, or:
+Create it as a **private** repository: click **Use this template**, then choose **Private** as the visibility, or:
 
 ```sh
 gh repo create <owner>/<name> --template arkwarden-io/arkwarden-import-template --private --clone
 ```
+
+The workflows put an inventory of your cloud into pull requests, job summaries and logs, which anyone can read in a public repository. Each workflow therefore refuses to run in a public one. Setting the repository variable `ARKWARDEN_IMPORT_ALLOW_PUBLIC_REPOSITORY` to `true` accepts that, and is only for an account whose inventory you are happy to publish.
 
 ### 2. Pick the cloud
 
@@ -36,7 +38,9 @@ The `CLOUD` variable (step 4) selects which cloud the workflows sign in to and i
 
 The workflows sign in with OIDC, using the job's GitHub ID token, so no cloud secret is stored. The identity needs read access only. The Terraform configurations in [arkwarden-io/arkwarden-import/permissions](https://github.com/arkwarden-io/arkwarden-import/tree/main/permissions) grant it: [`aws`](https://github.com/arkwarden-io/arkwarden-import/tree/main/permissions/aws), [`azure`](https://github.com/arkwarden-io/arkwarden-import/tree/main/permissions/azure) and [`google`](https://github.com/arkwarden-io/arkwarden-import/tree/main/permissions/google). Drift also reads the roots' state, which the read-only templates don't allow. The drift templates grant the same read access plus read access to the state alone: [`aws-drift`](https://github.com/arkwarden-io/arkwarden-import/tree/main/permissions/aws-drift), [`azure-drift`](https://github.com/arkwarden-io/arkwarden-import/tree/main/permissions/azure-drift) and [`google-drift`](https://github.com/arkwarden-io/arkwarden-import/tree/main/permissions/google-drift). [Permissions](https://arkwarden-io.github.io/arkwarden-import/permissions/) describes what each one grants.
 
-Scheduled runs present the token of the default branch, whose subject is `repo:<owner>/<name>:ref:refs/heads/main`. Trust that subject, or the whole repository. If you trust only that subject, a run started by hand on another branch can't sign in.
+Scheduled runs, and runs you start by hand on the default branch, present a token whose subject is `repo:<owner>/<name>:ref:refs/heads/main` (use your default branch's name if it isn't `main`). Trust exactly that subject, never the whole repository: a repository-wide trust lets anyone who can push a branch add a workflow that signs in with the identity, and with the drift identity, reads the state. A run started by hand on another branch can't sign in, which is intended.
+
+The workflows use no GitHub environment, so the subject has no `environment:` part. If you add `environment:` to a job, its subject becomes `repo:<owner>/<name>:environment:<environment name>`: trust that subject instead, and restrict the environment to the default branch under its deployment branch rules.
 
 **AWS.** `permissions/aws` (the import role, `arkwarden-import-readonly`) and `permissions/aws-drift` (the drift role, `arkwarden-import-drift`) trust GitHub Actions through OIDC when you give them this repository's subject. The account needs GitHub's OIDC identity provider once; `create_github_oidc_provider=true` creates it in the first configuration you apply, and the other looks it up:
 
@@ -67,7 +71,7 @@ az ad app federated-credential create --id <application (client) ID> --parameter
 
 Then apply `permissions/azure` with `principal_id` set to the object ID of its service principal, which assigns Reader. For drift, apply `permissions/azure-drift` with `assign_reader=false`, which assigns Storage Blob Data Reader on the state's container. The workflows sign in by setting `ARM_USE_OIDC` and the `ARM_*` IDs, which ArkWarden Import, Terraform and the azurerm backend all read, so the Azure CLI isn't used.
 
-**Google Cloud.** Create a workload identity pool and provider for GitHub, limited to this repository, and let it impersonate a service account:
+**Google Cloud.** Create a workload identity pool and provider for GitHub, limited to this repository's default branch, and let that branch's token, and no other, impersonate a service account:
 
 ```sh
 gcloud iam workload-identity-pools create github --project=<project> --location=global
@@ -75,11 +79,11 @@ gcloud iam workload-identity-pools providers create-oidc arkwarden-import --proj
   --location=global --workload-identity-pool=github \
   --issuer-uri=https://token.actions.githubusercontent.com \
   --attribute-mapping=google.subject=assertion.sub,attribute.repository=assertion.repository \
-  --attribute-condition="assertion.repository == '<owner>/<name>'"
+  --attribute-condition="assertion.repository == '<owner>/<name>' && assertion.ref == 'refs/heads/main'"
 gcloud iam service-accounts create arkwarden-import --project=<project>
 gcloud iam service-accounts add-iam-policy-binding arkwarden-import@<project>.iam.gserviceaccount.com \
   --role=roles/iam.workloadIdentityUser \
-  --member="principalSet://iam.googleapis.com/projects/<project number>/locations/global/workloadIdentityPools/github/attribute.repository/<owner>/<name>"
+  --member="principal://iam.googleapis.com/projects/<project number>/locations/global/workloadIdentityPools/github/subject/repo:<owner>/<name>:ref:refs/heads/main"
 ```
 
 Then apply `permissions/google` with `member=serviceAccount:arkwarden-import@<project>.iam.gserviceaccount.com`. For drift, apply `permissions/google-drift` with `grant_read_only=false`. The project needs the Cloud Asset API (`cloudasset.googleapis.com`) enabled.
@@ -89,6 +93,8 @@ For drift, also set a `backend` in [`arkwarden-import.yaml`](arkwarden-import.ya
 ### 4. Set the repository variables
 
 Under **Settings → Secrets and variables → Actions → Variables**, or with `gh variable set <NAME> --body <value>`:
+
+Until the required ones are set, the scheduled import and drift runs skip with a notice instead of failing. A run you start by hand fails and lists what is missing.
 
 | Variable | For | Value |
 |---|---|---|
@@ -105,6 +111,7 @@ Under **Settings → Secrets and variables → Actions → Variables**, or with 
 | `GCP_PROJECT` | Google Cloud | The project ID to import, passed as `--projects` |
 | `MANAGED_STATE` | optional | Leave it empty at first. Set it to `backend` once the roots are applied and their `imports.tf` deleted (see [Next](#next)). |
 | `ARKWARDEN_IMPORT_APP_CLIENT_ID` | optional | A GitHub App's client ID (step 6) |
+| `ARKWARDEN_IMPORT_ALLOW_PUBLIC_REPOSITORY` | optional | Leave it unset. `true` lets the workflows run in a public repository (see step 1). |
 
 ### 5. Let workflows open pull requests
 
@@ -188,7 +195,7 @@ jobs:
             role: arn:aws:iam::222222222222:role/arkwarden-import-drift
     steps:
       # the checkout and the app token as before, then:
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ matrix.role }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
