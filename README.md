@@ -179,12 +179,16 @@ To have the import commit its output and push it to a branch, with no pull reque
 With `environments:` in [`arkwarden-import.yaml`](arkwarden-import.yaml), each environment gets its own roots. The roots of each stack then merge into one root that the environments share, with what differs in `vars/<env>/` (see [Merging environments](https://arkwarden-io.github.io/arkwarden-import/configuration/#merging-environments)).
 
 - **Import** stays one job, because merging needs every environment in one run. Its credentials must reach every environment. On AWS, put `accounts` and `assume-role` under `providers.aws` in `arkwarden-import.yaml`, and use a role that can assume the role in each account.
-- **Drift** checks a shared root once per environment, each time with that environment's credentials. With the job's credentials, the other environments' resources would look deleted, so the Action refuses shared roots unless `environment` is set. Replace the job in `drift.yml` with a matrix that has one entry per environment and its own role and decisions file. Each entry opens its own pull request, on `arkwarden-import/drift-<env>`. On AWS:
+- **Drift** checks a shared root once per environment, each time with that environment's credentials. With the job's credentials, the other environments' resources would look deleted, so the Action refuses shared roots unless `environment` is set. Replace the `drift` job in `drift.yml` with a matrix that has one entry per environment and its own role and decisions file. Keep the `check` job and the new job's `needs: check` and `if:`: they refuse a public repository and skip a scheduled run until the repository variables are set. The `check` job still asks for `AWS_DRIFT_ROLE_ARN` on AWS, so leave it set (or remove that line from `check`); the matrix roles are what the drift job uses. Each entry opens its own pull request, on `arkwarden-import/drift-<env>`. On AWS:
 
 ```yaml
 jobs:
+  # check: unchanged from drift.yml
   drift:
+    needs: check
+    if: needs.check.outputs.ready == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
