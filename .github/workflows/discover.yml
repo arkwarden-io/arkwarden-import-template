@@ -48,7 +48,7 @@ jobs:
             exit 1
           }
           if [[ -z "$VERSION" ]]; then
-            fail "set the repository variable ARKWARDEN_IMPORT_VERSION to an ArkWarden Import release, such as v0.1.2"
+            fail "set the repository variable ARKWARDEN_IMPORT_VERSION to an ArkWarden Import release, such as v0.1.3"
           fi
           if [[ -z "$SERVICES" ]]; then
             fail "set the repository variable SERVICES to the services to discover, comma-separated"
@@ -121,10 +121,10 @@ jobs:
         with:
           client-id: ${{ vars.ARKWARDEN_IMPORT_APP_CLIENT_ID }}
           private-key: ${{ secrets.ARKWARDEN_IMPORT_APP_PRIVATE_KEY }}
-      # Pinned to the commit of the v0.1.2 release tag. Bump it to a newer release tag's commit.
+      # Pinned to the commit of the v0.1.3 release tag. Bump it to a newer release tag's commit.
       - name: Discover
         id: arkwarden-import
-        uses: arkwarden-io/arkwarden-import/action@f4198f025cfee7e03bfafa50e459359f0bd8f097b3e4fda8afae3f8794304e8e # v0.1.2
+        uses: arkwarden-io/arkwarden-import@74e85c750b137e714e7e09e2f98c28111a1e804734b946c509ca27bc4bf2bfbf # v0.1.3
         with:
           # Where the roots and the report go; the Action's default is infrastructure.
           out: arkwarden-import-out
