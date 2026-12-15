@@ -45,14 +45,14 @@ jobs:
       - name: Find the pinned ArkWarden Import commit
         id: pin
         run: |
-          mapfile -t pins < <(grep -hoE 'arkwarden-io/arkwarden-import/action@[0-9a-f]{64}' .github/workflows/import.yml .github/workflows/drift.yml .github/workflows/discover.yml .github/workflows/arkwarden-import-dispatch.yml | sort -u)
+          mapfile -t pins < <(grep -hoE 'arkwarden-io/arkwarden-import@[0-9a-f]{64}' .github/workflows/import.yml .github/workflows/drift.yml .github/workflows/discover.yml .github/workflows/arkwarden-import-dispatch.yml | sort -u)
           if [[ ${#pins[@]} -ne 1 ]]; then
-            echo "::error::import.yml, drift.yml, discover.yml and arkwarden-import-dispatch.yml must pin one commit of arkwarden-io/arkwarden-import/action; found: ${pins[*]:-none}"
+            echo "::error::import.yml, drift.yml, discover.yml and arkwarden-import-dispatch.yml must pin one commit of arkwarden-io/arkwarden-import; found: ${pins[*]:-none}"
             exit 1
           fi
           echo "sha=${pins[0]#*@}" >> "$GITHUB_OUTPUT"
       # Into a subdirectory, so that actionlint checks the inputs this
-      # workflow gives ./arkwarden-import/action against its action.yml.
+      # workflow gives ./arkwarden-import against its action.yml.
       - name: Check out ArkWarden Import at that commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,7 +63,7 @@ jobs:
       # yq is mikefarah's, which the runner image has.
       - name: Check the Action's inputs
         run: |
-          known=$(yq '.inputs | keys | .[]' arkwarden-import/action/action.yml)
+          known=$(yq '.inputs | keys | .[]' arkwarden-import/action.yml)
           status=0
           for workflow in .github/workflows/*.yml; do
             while IFS= read -r input; do
@@ -72,7 +72,7 @@ jobs:
                 echo "::error file=$workflow::the ArkWarden Import Action has no input '$input'"
                 status=1
               fi
-            done < <(yq '.jobs[].steps[] | select((.uses // "") | test("^(arkwarden-io/arkwarden-import|[.]/arkwarden-import)/action(@|$)")) | (.with // {}) | keys | .[]' "$workflow")
+            done < <(yq '.jobs[].steps[] | select((.uses // "") | test("^(arkwarden-io/arkwarden-import|[.]/arkwarden-import)(@|$)")) | (.with // {}) | keys | .[]' "$workflow")
           done
           exit "$status"
       # Dependabot can't update the snippets in README.md, so they must keep
@@ -165,7 +165,7 @@ jobs:
       # and binary instead of version.
       - name: Run the Action as import.yml does
         id: import
-        uses: ./arkwarden-import/action
+        uses: ./arkwarden-import
         with:
           # Where the roots and the report go; the Action's default is infrastructure.
           out: arkwarden-import-out
@@ -205,7 +205,7 @@ jobs:
       # cloud since, so no drift.
       - name: Run the Action as drift.yml does
         id: drift
-        uses: ./arkwarden-import/action
+        uses: ./arkwarden-import
         with:
           # Where the roots and the report go; the Action's default is infrastructure.
           out: arkwarden-import-out
