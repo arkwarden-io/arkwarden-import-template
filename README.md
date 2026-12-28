@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/arkwarden-io/.github/main/brand/logo-white.svg">
+  <img alt="ArkWarden" src="https://raw.githubusercontent.com/arkwarden-io/.github/main/brand/logo-black.svg" width="240">
+</picture>
+
 # ArkWarden Import template
 
 A GitHub template repository that sets up a new repository to bring an existing AWS account, Azure subscription or Google Cloud project under Terraform with [ArkWarden Import](https://github.com/arkwarden-io/arkwarden-import)'s [GitHub Action](https://github.com/arkwarden-io/arkwarden-import/blob/main/action/README.md). The workflows only read the cloud and write files; nothing is applied until you apply it.
